@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AuthForm } from "@/components/auth-form";
+import { getCurrentUser } from "@/lib/auth";
+export default async function SignupPage() {
+  if (await getCurrentUser()) redirect("/dashboard");
+  return <main className="grid min-h-screen bg-white md:grid-cols-2"><section className="flex items-center justify-center px-6 py-12 sm:px-12"><div className="w-full max-w-md"><Link href="/" className="mb-10 inline-flex items-center gap-2.5 text-ink"><span className="brand-mark">t.</span><span className="font-display text-xl font-extrabold">typepath</span></Link><p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">A calm place to begin</p><h1 className="mt-2 font-display text-3xl font-extrabold text-ink">Your path starts here.</h1><p className="mb-7 mt-2 text-sm leading-6 text-slate-600">Create your account and we will find a comfortable starting point together.</p><AuthForm mode="signup" /></div></section><aside className="hidden flex-col justify-between bg-[#173d35] p-12 text-white md:flex"><p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-100">TypePath Foundations</p><div><p className="font-display text-4xl font-extrabold leading-tight">“The best pace is the one you can return to tomorrow.”</p><p className="mt-5 text-emerald-100">Thirty thoughtful lessons. One useful skill, for life.</p></div><p className="text-xs text-emerald-200">No subscriptions. No pressure. Just practice.</p></aside></main>;
+}

@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  course       Course?        @relation(fields: [courseId], references: [id])
+  courseId     String?
+  onboarding   Onboarding?
+  attempts     Attempt[]
+  progress     UserProgress[]
+  keyStats     KeyStat[]
+  settings     Settings?
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  units       Unit[]
+  users       User[]
+}
+
+model Unit {
+  id          String   @id @default(cuid())
+  order       Int
+  title       String
+  description String
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+
+  @@unique([courseId, order])
+}
+
+model Lesson {
+  id               String         @id @default(cuid())
+  order            Int
+  title            String
+  objective        String
+  teachingCopy     String
+  fingerGuidance   String
+  type             String
+  targetAccuracy   Int            @default(95)
+  targetWpm        Int
+  unitId           String
+  unit             Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  drills           Drill[]
+  attempts         Attempt[]
+  progress         UserProgress[]
+
+  @@unique([unitId, order])
+}
+
+model Drill {
+  id        String @id @default(cuid())
+  order     Int
+  title     String
+  text      String
+  lessonId  String
+  lesson    Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, order])
+}
+
+model Attempt {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId     String?
+  lesson       Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  wpm          Float
+  accuracy     Float
+  errors       Int
+  correctChars Int
+  durationSec  Int
+  errorsByKey  String   @default("{}")
+  completed    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model UserProgress {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId      String
+  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completed     Boolean  @default(false)
+  bestWpm       Float    @default(0)
+  bestAccuracy  Float    @default(0)
+  xpEarned      Int      @default(0)
+  completedAt   DateTime?
+
+  @@unique([userId, lessonId])
+}
+
+model KeyStat {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key         String
+  correct     Int      @default(0)
+  errors      Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, key])
+}
+
+model Settings {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme       String  @default("light")
+  sound       Boolean @default(true)
+  fingerHints Boolean @default(true)
+  targetWpm   Int     @default(40)
+}
+
+model Onboarding {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentAbility  String
+  goalWpm         Int
+  completedAt     DateTime @default(now())
+}
