@@ -80,3 +80,4 @@ Add a unit and its lesson/drill text to `courseContent` in `src/lib/course-conte
 ## Testing
 
 Vitest covers typing metrics, accuracy-gated progression, and finger mapping. The Playwright path signs up a new learner, completes onboarding and the first lesson, checks saved results, and confirms dashboard progress persists after reload.
+

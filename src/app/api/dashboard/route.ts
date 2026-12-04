@@ -5,17 +5,23 @@ import { db } from "@/lib/db";
 export async function GET() {
   const { user, response } = await requireApiUser();
   if (response || !user) return response;
-  const [totalLessons, progress, attempts, keyStats] = await Promise.all([
+  const [totalLessons, progress, attempts, streakAttempts, keyStats] = await Promise.all([
     db.lesson.count(),
     db.userProgress.findMany({ where: { userId: user.id }, include: { lesson: { include: { unit: true } } } }),
     db.attempt.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 8, include: { lesson: { select: { title: true } } } }),
+    db.attempt.findMany({
+      where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 366 * 24 * 60 * 60 * 1000) } },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+      take: 10000,
+    }),
     db.keyStat.findMany({ where: { userId: user.id } }),
   ]);
   const successful = progress.filter((item) => item.completed);
   const done = new Set(successful.map((item) => item.lessonId));
   const lessons = await db.lesson.findMany({ orderBy: [{ unit: { order: "asc" } }, { order: "asc" }], include: { unit: true } });
   const nextLesson = lessons.find((lesson) => !done.has(lesson.id)) ?? null;
-  const dates = new Set(attempts.map((attempt) => attempt.createdAt.toISOString().slice(0, 10)));
+  const dates = new Set(streakAttempts.map((attempt) => attempt.createdAt.toISOString().slice(0, 10)));
   let streak = 0;
   const date = new Date();
   if (!dates.has(date.toISOString().slice(0, 10))) date.setDate(date.getDate() - 1);

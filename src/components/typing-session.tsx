@@ -110,7 +110,7 @@ export function TypingSession({ lesson, practiceText, onExit }: { lesson?: Typin
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Your attempt could not be saved.");
-      router.push(`/results/${result.attemptId}`); router.refresh();
+      router.push(`/results/${result.attemptId}`);
     } catch (cause) {
       setErrorMessage(cause instanceof Error ? cause.message : "Your attempt could not be saved."); setSaving(false);
     }
@@ -134,7 +134,7 @@ export function TypingSession({ lesson, practiceText, onExit }: { lesson?: Typin
       {!started ? <button type="button" className="button-primary mt-5" onClick={() => setStarted(true)}><Play size={16} aria-hidden="true" />Start typing</button> : <div className="mt-5 flex flex-wrap items-center gap-2">
         {paused ? <button type="button" className="button-primary" onClick={() => setPaused(false)}><Play size={16} aria-hidden="true" />Resume</button> : <button type="button" className="button-secondary" onClick={() => setPaused(true)}><Pause size={16} aria-hidden="true" />Pause</button>}
         <button type="button" className="button-secondary" onClick={restart}><RotateCcw size={16} aria-hidden="true" />Restart</button>
-        {done ? <button type="button" className="button-primary sm:ml-auto" onClick={nextDrill} disabled={saving}>{saving ? "Saving…" : drillIndex === drills.length - 1 ? "Finish lesson" : "Next drill"} <ArrowRight size={16} aria-hidden="true" /></button> : <button type="button" className="ml-auto text-sm font-semibold text-slate-600 underline" onClick={() => void saveAttempt(false)} disabled={saving}>{saving ? "Saving…" : "Finish early"}</button>}
+        {done ? <button type="button" className="button-primary sm:ml-auto" onClick={nextDrill} disabled={saving}>{saving ? "Saving…" : drillIndex === drills.length - 1 ? lesson ? "Finish lesson" : "Save practice" : "Next drill"} <ArrowRight size={16} aria-hidden="true" /></button> : <button type="button" className="ml-auto text-sm font-semibold text-slate-600 underline" onClick={() => void saveAttempt(false)} disabled={saving}>{saving ? "Saving…" : "Finish early"}</button>}
       </div>}
       {paused && <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Paused. Your timer is stopped. Resume when you feel ready.</p>}
       {done && drillIndex === drills.length - 1 && metrics.accuracy < (lesson?.targetAccuracy ?? 95) && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Your accuracy is below the {lesson?.targetAccuracy ?? 95}% lesson target. Finish to review your result, or restart for another try.</p>}
